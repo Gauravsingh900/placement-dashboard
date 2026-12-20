@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Placement Dashboard — Gaurav</title>
+  <meta name="description" content="Track company applications, DSA progress and daily study for campus placement." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ============ SIDEBAR / NAVIGATION ============ -->
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">🎯</span><div><strong>Placement</strong><small>Dashboard</small></div></div>
+    <nav id="nav">
+      <button data-view="overview" class="active">🏠 Overview</button>
+      <button data-view="companies">🏢 Companies</button>
+      <button data-view="dsa">🧠 DSA Tracker</button>
+      <button data-view="study">📚 Study Log</button>
+    </nav>
+    <div class="side-actions">
+      <button id="exportBtn" class="ghost">⬇ Export JSON</button>
+      <label class="ghost file-label">⬆ Import JSON<input id="importFile" type="file" accept=".json" hidden /></label>
+      <button id="logoutBtn" class="ghost danger">⎋ Logout</button>
+    </div>
+    <p class="side-note">Your data is saved in the database on the server. Export regularly as backup.</p>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><h1 id="pageTitle">Overview</h1><p id="pageSub">Your placement journey at a glance</p></div>
+      <div class="streak" title="Consecutive days with a study log entry">🔥 <strong id="streakVal">0</strong> day streak</div>
+    </header>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section id="view-overview" class="view active">
+      <div class="cards" id="statCards"></div>
+      <div class="grid2">
+        <div class="panel"><h2>Applications by status</h2><div id="statusChart"></div></div>
+        <div class="panel"><h2>DSA progress by topic</h2><div id="dsaChart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>⏰ Upcoming deadlines</h2><ul id="deadlineList" class="list"></ul></div>
+        <div class="panel"><h2>🔁 Revision due</h2><ul id="revisionList" class="list"></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ COMPANIES ============ -->
+    <section id="view-companies" class="view">
+      <div class="toolbar">
+        <input id="companySearch" type="search" placeholder="Search company or role…" />
+        <select id="statusFilter">
+          <option value="">All statuses</option><option>Applied</option><option>OA</option>
+          <option>Interview</option><option>Offer</option><option>Rejected</option>
+        </select>
+        <button id="addCompanyBtn" class="primary">+ Add company</button>
+      </div>
+      <div id="companyGrid" class="company-grid"></div>
+      <p id="companyEmpty" class="empty" hidden>No companies match. Add one to start tracking.</p>
+    </section>
+
+    <!-- ============ DSA ============ -->
+    <section id="view-dsa" class="view">
+      <div class="toolbar"><p class="hint">Tap <b>+1</b> when you solve a question. Set confidence and a revision date — due topics appear on the Overview.</p>
+      <button id="addTopicBtn" class="primary">+ Add topic</button></div>
+      <div id="dsaGrid" class="dsa-grid"></div>
+    </section>
+
+    <!-- ============ STUDY ============ -->
+    <section id="view-study" class="view">
+      <div class="grid2">
+        <div class="panel">
+          <h2>✅ Today's tasks</h2>
+          <form id="taskForm" class="inline-form"><input id="taskInput" placeholder="e.g. Solve 3 array questions" required /><button class="primary">Add</button></form>
+          <ul id="taskList" class="list"></ul>
+        </div>
+        <div class="panel">
+          <h2>📝 Study log</h2>
+          <form id="logForm" class="stack-form">
+            <input id="logTopic" placeholder="What did you study? e.g. HashMap — Two Sum" required />
+            <div class="row"><input id="logMinutes" type="number" min="1" value="60" required /><span>minutes</span>
+            <input id="logDate" type="date" required /></div>
+            <button class="primary">Add log entry</button>
+          </form>
+          <ul id="logList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ COMPANY MODAL (add / edit) ============ -->
+  <div id="modalBackdrop" class="backdrop" hidden>
+    <form id="companyForm" class="modal">
+      <h2 id="modalTitle">Add company</h2>
+      <input type="hidden" id="cId" />
+      <label>Company *<input id="cName" required placeholder="e.g. TCS" /></label>
+      <label>Role<input id="cRole" placeholder="e.g. Software Engineer" /></label>
+      <div class="row">
+        <label>Package (LPA)<input id="cPackage" type="number" step="0.1" min="0" placeholder="7.5" /></label>
+        <label>Status<select id="cStatus"><option>Applied</option><option>OA</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label>
+      </div>
+      <div class="row">
+        <label>Applied date<input id="cDate" type="date" /></label>
+        <label>Deadline / next round<input id="cDeadline" type="date" /></label>
+      </div>
+      <label>Notes<textarea id="cNotes" rows="3" placeholder="Referral, OA pattern, contacts…"></textarea></label>
+      <div class="row end"><button type="button" id="cancelModal" class="ghost">Cancel</button><button class="primary">Save</button></div>
+    </form>
+  </div>
+
+  
+  <!-- ============ AUTH SCREEN (login / register) ============ -->
+  <div id="authScreen" class="auth-screen" hidden>
+    <form id="authForm" class="auth-card">
+      <div class="brand center"><span class="brand-mark">🎯</span><div><strong>Placement</strong><small>Dashboard</small></div></div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="hint" id="authSub">Login to your placement dashboard</p>
+      <label id="nameField" hidden>Name<input id="authName" placeholder="Your name" /></label>
+      <label>Email<input id="authEmail" type="email" required placeholder="you@example.com" /></label>
+      <label>Password<input id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" /></label>
+      <p id="authError" class="error" hidden></p>
+      <button class="primary big" id="authSubmit">Login</button>
+      <p class="hint center"><a href="#" id="authToggle">New here? Create an account</a></p>
+      <p class="hint center demo">Demo account: demo@placement.app / demo123</p>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
