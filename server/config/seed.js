@@ -1,16 +1,18 @@
 // config/seed.js — Creates a demo account with sample data.
 // Run once:  npm run seed      Login: demo@placement.app / demo123
 // Safe to re-run: it skips if the demo user already exists.
+// On Render (free tier) the disk is ephemeral, so server/index.js also
+// calls seedDemoIfEmpty() on boot — the live link always has a working
+// demo login even after a restart wipes the database file.
 // Gaurav should register his own account for daily use and can delete demo data.
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const db = require('./db');
 
-(async () => {
+async function seedDemoIfEmpty() {
   const email = 'demo@placement.app';
   if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
-    console.log('Demo user already exists — nothing to seed.');
-    return;
+    return false; // already seeded
   }
   const hash = await bcrypt.hash('demo123', 10);
   const uid = Number(db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)')
@@ -49,4 +51,14 @@ const db = require('./db');
       'INSERT INTO study_logs (user_id,topic,minutes,log_date) VALUES (?,?,?,?)').run(uid, topic, minutes, date));
 
   console.log('✅ Demo data seeded. Login: demo@placement.app / demo123');
-})();
+  return true;
+}
+
+module.exports = { seedDemoIfEmpty };
+
+// CLI mode: `npm run seed`
+if (require.main === module) {
+  seedDemoIfEmpty().then((seeded) => {
+    if (!seeded) console.log('Demo user already exists — nothing to seed.');
+  });
+}

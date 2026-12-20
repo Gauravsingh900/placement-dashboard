@@ -140,3 +140,35 @@ token expiry handle karna. Aur streak calculation ki date logic."
 ---
 
 *Ek section roz, code khol kar. 7 din mein poora project tumhara apna ho jayega. 💪*
+
+## 10. Deployment — project ko live link banana (Render)
+
+**Deployment matlab:** project ko apne laptop se utha kar ek internet wale
+computer (server) par rakhna, jo 24 ghante chale. Phir jo bhi link khole,
+use dashboard dikhega — jaise Instagram ka link.
+
+**Hum Render use karte hain** (free hai). Repo mein `render.yaml` file hai —
+ye Render ke liye instruction card hai: "Node chalao, `npm install` karo,
+phir `npm start` karo." Render GitHub repo se code utha kar khud chala deta hai,
+aur ek link deta hai jaise `placement-dashboard.onrender.com`.
+
+**3 cheezein jo code mein deployment ke liye badli:**
+1. **Port:** laptop par port 5000 tha, Render apna port deta hai —
+   isliye code `process.env.PORT` padhta hai. `0.0.0.0` par sunna matlab
+   "bahar se bhi connection lo", sirf apni machine se nahi.
+2. **Secret:** `JWT_SECRET` code mein nahi likhte; Render khud ek random
+   secret bana kar environment variable mein deta hai.
+3. **Health check:** `/api/health` ek chhota sa page hai jise Render
+   baar-baar khol kar check karta hai ki server zinda hai.
+
+**Free tier ki 2 baatein yaad rakho:**
+- Server so jata hai jab koi use nahi karta — pehli baar link khulne mein
+  30–50 second lag sakte hain. Normal hai.
+- Disk **ephemeral** hai matlab asthayi — restart par database file mit
+  jati hai. Isliye server har boot par demo account khud bana deta hai
+  (`seedDemoIfEmpty`), taaki live link hamesha kaam kare. Asli permanent
+  data ke liye aage PostgreSQL seekhenge.
+
+**Interview line:** *"Maine app ko Render par deploy kiya hai — GitHub push
+par auto-deploy hota hai, port aur secrets environment variables se aate
+hain, aur health check endpoint se service monitor hoti hai."*

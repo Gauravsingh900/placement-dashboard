@@ -1,0 +1,27 @@
+# render.yaml — Render Blueprint: deploy this repo as a free web service.
+# Render reads this file when you choose "New > Blueprint" (or it can be
+# used as reference for "New > Web Service" manual setup).
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: placement-dashboard
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # node:sqlite (built-in SQLite) needs Node 22.5+; pin major version 22
+      - key: NODE_VERSION
+        value: "22"
+      # Render generates a strong random secret for signing JWTs.
+      # It stays the same across restarts of this service.
+      - key: JWT_SECRET
+        generateValue: true
+      # NOTE: PORT is provided automatically by Render — do not set it here.
+      # NOTE: Free tier disk is ephemeral: server/data.db is wiped on
+      # restart/redeploy. The app re-seeds the demo account on boot, so
+      # the live link always works as a demo. For permanent data, attach
+      # a Render persistent disk or move to PostgreSQL.
